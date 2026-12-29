@@ -1,0 +1,81 @@
+/* Knock Clips themes.
+   Every page uses the same colour names, so a theme is just a new set of them.
+   Pick one in Settings -> Appearance, or add ?theme=name to a page to preview it. */
+:root,
+html[data-theme="knockback"]{
+  --brand:#F03C3C;--brand-hi:#FF5A5A;--brand-press:#D92B2B;--brand-ink:#2A0D0D;--brand-soft:#FFF0F0;--brand-line:#FFD4D4;--brand-deep:#B62424;
+  --frame:#1A1216;--frame-2:#2C2026;--frame-line:rgba(255,255,255,.08);--frame-text:#FBF4F4;--frame-dim:#B39FA5;
+  --bg:#FFFFFF;--surface:#FFFFFF;--muted:#FAF5F5;--line:#F0E6E6;--line-2:#E4D6D6;--hover:#F7E9E9;--scroll:#E2D9D7;
+  --text:#241618;--dim:#6F5B5F;--faint:#A89598;
+  --good:#0F8A57;--good-soft:#E6F6EE;--bad:#D3343F;--bad-soft:#FDECEE;--live:#E5323F;
+  --ink:#2A0D0D;--soft:#FFF0F0;--line-b:#FFD4D4;--deep:#B62424;
+  --warn-soft:#FFF4E6;--warn-ink:#7A3E0C;
+  color-scheme:light;
+}
+
+html[data-theme="midnight"]{
+  --brand:#FF5A5F;--brand-hi:#FF7A7E;--brand-press:#E23E43;--brand-ink:#1A0B0D;--brand-soft:#3A1D22;--brand-line:#5A2A30;--brand-deep:#FF8A8E;
+  --frame:#0B0E16;--frame-2:#161B27;--frame-line:rgba(255,255,255,.09);--frame-text:#E9EDF5;--frame-dim:#94A0B5;
+  --bg:#11151F;--surface:#171C28;--muted:#171C28;--line:#262D3D;--line-2:#323A4D;--hover:#242B3A;--scroll:#333B4E;
+  --text:#E9EDF5;--dim:#A4AEC2;--faint:#747F96;
+  --good:#34D399;--good-soft:#10312A;--bad:#FF6B6B;--bad-soft:#3A1D22;--live:#FF5A5F;
+  --ink:#1A0B0D;--soft:#3A1D22;--line-b:#5A2A30;--deep:#FF8A8E;
+  --warn-soft:#3A2A14;--warn-ink:#FFCF8A;
+  color-scheme:dark;
+}
+
+html[data-theme="ocean"]{
+  --brand:#2563EB;--brand-hi:#3B82F6;--brand-press:#1D4ED8;--brand-ink:#06122E;--brand-soft:#EAF1FF;--brand-line:#C7DAFF;--brand-deep:#1E40AF;
+  --frame:#0B1730;--frame-2:#152544;--frame-line:rgba(255,255,255,.09);--frame-text:#EAF1FF;--frame-dim:#9AB0D4;
+  --bg:#FFFFFF;--surface:#FFFFFF;--muted:#F2F6FF;--line:#E2EAF8;--line-2:#D2DFF3;--hover:#E7EFFF;--scroll:#C9D6EA;
+  --text:#101B33;--dim:#52627E;--faint:#8D9AB2;
+  --good:#0F8A57;--good-soft:#E6F6EE;--bad:#D3343F;--bad-soft:#FDECEE;--live:#E5323F;
+  --ink:#06122E;--soft:#EAF1FF;--line-b:#C7DAFF;--deep:#1E40AF;
+  --warn-soft:#FFF4E6;--warn-ink:#7A3E0C;
+  color-scheme:light;
+}
+
+html[data-theme="forest"]{
+  --brand:#159957;--brand-hi:#22B86A;--brand-press:#0E7D46;--brand-ink:#041E12;--brand-soft:#EAF8F1;--brand-line:#C6ECD8;--brand-deep:#0B6B3D;
+  --frame:#0C1E15;--frame-2:#163023;--frame-line:rgba(255,255,255,.08);--frame-text:#EAF8F1;--frame-dim:#9FC4AE;
+  --bg:#FFFFFF;--surface:#FFFFFF;--muted:#F1F8F4;--line:#E1EEE7;--line-2:#CFE4D9;--hover:#E6F4EC;--scroll:#CEDFD5;
+  --text:#10241A;--dim:#526959;--faint:#8FA798;
+  --good:#0F8A57;--good-soft:#E6F6EE;--bad:#D3343F;--bad-soft:#FDECEE;--live:#E5323F;
+  --ink:#041E12;--soft:#EAF8F1;--line-b:#C6ECD8;--deep:#0B6B3D;
+  --warn-soft:#FFF4E6;--warn-ink:#7A3E0C;
+  color-scheme:light;
+}
+
+html[data-theme="violet"]{
+  --brand:#7C3AED;--brand-hi:#8B5CF6;--brand-press:#6D28D9;--brand-ink:#1A0A33;--brand-soft:#F3EEFF;--brand-line:#DDD0FF;--brand-deep:#5B21B6;
+  --frame:#150E28;--frame-2:#241A40;--frame-line:rgba(255,255,255,.09);--frame-text:#F3EEFF;--frame-dim:#B7A8DA;
+  --bg:#FFFFFF;--surface:#FFFFFF;--muted:#F7F4FF;--line:#E9E3F6;--line-2:#DBD2EE;--hover:#F0EAFF;--scroll:#D7CFE8;
+  --text:#1C1230;--dim:#625684;--faint:#9A90B4;
+  --good:#0F8A57;--good-soft:#E6F6EE;--bad:#D3343F;--bad-soft:#FDECEE;--live:#E5323F;
+  --ink:#1A0A33;--soft:#F3EEFF;--line-b:#DDD0FF;--deep:#5B21B6;
+  --warn-soft:#FFF4E6;--warn-ink:#7A3E0C;
+  color-scheme:light;
+}
+
+html[data-theme="mono"]{
+  --brand:#3F3F46;--brand-hi:#52525B;--brand-press:#27272A;--brand-ink:#FAFAFA;--brand-soft:#F4F4F5;--brand-line:#E4E4E7;--brand-deep:#27272A;
+  --frame:#18181B;--frame-2:#27272A;--frame-line:rgba(255,255,255,.1);--frame-text:#FAFAFA;--frame-dim:#A1A1AA;
+  --bg:#FFFFFF;--surface:#FFFFFF;--muted:#F8F8F9;--line:#EBEBED;--line-2:#DEDEE2;--hover:#EFEFF1;--scroll:#D6D6DA;
+  --text:#18181B;--dim:#71717A;--faint:#A1A1AA;
+  --good:#0F8A57;--good-soft:#E6F6EE;--bad:#D3343F;--bad-soft:#FDECEE;--live:#D3343F;
+  --ink:#FAFAFA;--soft:#F4F4F5;--line-b:#E4E4E7;--deep:#27272A;
+  --warn-soft:#FFF4E6;--warn-ink:#7A3E0C;
+  color-scheme:light;
+}
+
+/* A dark theme needs a few of the app's fixed colours softened as well. */
+html[data-theme="midnight"] .vb,
+html[data-theme="midnight"] .updbox{background:#262D3D;color:#E9EDF5}
+html[data-theme="midnight"] .vb b,
+html[data-theme="midnight"] .vb svg{color:#FF8A8E}
+html[data-theme="midnight"] .vb.ok{background:#10312A;color:#7FE7BC}
+html[data-theme="midnight"] .vb.ok b,
+html[data-theme="midnight"] .vb.ok svg{color:#7FE7BC}
+html[data-theme="midnight"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+
+@media (prefers-reduced-motion:reduce){html[data-theme]{transition:none}}

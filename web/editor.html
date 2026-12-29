@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knock Clips Editor</title>
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1115; --bg2:#15181d; --bg3:#1b2027; --bg4:#232933; --line:#2a313c; --line2:#3a4352;
+  --text:#eef2f7; --dim:#a7b1c2; --muted:#7d8798;
+  --brand:#F03C3C; --brand2:#ff6a5f; --good:#2ecc8a; --warn:#ffbf47; --bad:#ff6b6b;
+  --r:10px; --shadow:0 8px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%} body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 "Geist",Inter,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{width:16px;height:16px;fill:currentColor;flex:none}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#3a4352;border-radius:999px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-corner{background:transparent}
+.app{display:grid;grid-template-rows:56px 1fr 290px;height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:0 14px;background:#12151a;border-bottom:1px solid var(--line);min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:28px;height:28px}
+.brand .name{font-weight:700;font-size:14px;white-space:nowrap}
+.brand .sub{color:var(--muted);font-size:12px;margin-left:4px}
+.proj-name{background:transparent;border:1px solid transparent;color:var(--text);padding:7px 10px;border-radius:8px;min-width:180px;max-width:340px;font-weight:600}
+.proj-name:hover,.proj-name:focus{border-color:var(--line2);background:var(--bg2);outline:none}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg3);color:var(--text);font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--bg4)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#d93636}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+.btn.ghost:hover{background:var(--bg3);color:var(--text)}
+.btn.icon{width:34px;padding:0;justify-content:center}
+.btn.sm{height:30px;padding:0 10px;font-size:12px}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.workspace{display:grid;grid-template-columns:290px minmax(0,1fr) 320px;min-height:0;border-bottom:1px solid var(--line)}
+.panel{min-width:0;min-height:0;background:var(--bg2);display:flex;flex-direction:column}
+.panel.left{border-right:1px solid var(--line)}
+.panel.right{border-left:1px solid var(--line)}
+.panel-head{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side-tabs{display:flex;gap:4px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.side-tab{height:30px;padding:0 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--dim);font-weight:600;font-size:12px}
+.side-tab:hover{color:var(--text);background:var(--bg3)}
+.side-tab.on{background:#2a1718;color:#ffb0ac;border-color:#5a2a2d}
+.side-body{padding:12px;overflow:auto;min-height:0;flex:1}
+.asset-list{display:flex;flex-direction:column;gap:8px}
+.asset{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg3);cursor:grab}
+.asset:hover{border-color:var(--line2)}
+.asset:active{cursor:grabbing}
+.asset .thumb{width:56px;height:40px;border-radius:6px;background:#0a0c10;object-fit:cover;display:grid;place-items:center;color:var(--muted);overflow:hidden;flex:none}
+.asset .thumb img,.asset .thumb video{width:100%;height:100%;object-fit:cover}
+.asset .meta{min-width:0;flex:1}
+.asset .meta b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset .meta span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.asset .actions{display:flex;gap:4px}
+.dropzone{border:1px dashed #4a5568;border-radius:10px;padding:18px;text-align:center;color:var(--dim);background:#12161c;margin-bottom:12px}
+.dropzone.drag{border-color:var(--brand);background:#1d1517;color:#ffd5d2}
+.dropzone small{display:block;color:var(--muted);margin-top:4px}
+.section{margin-bottom:16px}
+.section h4{margin:0 0 8px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.field label{font-size:11px;color:var(--dim);font-weight:600}
+.field input[type="text"],.field input[type="number"],.field select,.field textarea{width:100%;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:#11151b;color:var(--text)}
+.field textarea{height:72px;padding:8px 10px;resize:vertical}
+.field input[type="range"]{width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.inline{display:flex;align-items:center;gap:8px}
+.inline input[type="checkbox"]{width:16px;height:16px}
+.muted{color:var(--muted);font-size:11px}
+.preview-wrap{min-width:0;min-height:0;display:flex;flex-direction:column;background:#0a0c10}
+.preview-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px;position:relative}
+.preview-canvas{position:relative;background:#000;border-radius:8px;box-shadow:var(--shadow);overflow:hidden;max-width:100%;max-height:100%}
+.preview-canvas video.preview-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.preview-canvas .overlay-layer{position:absolute;inset:0;pointer-events:none}
+.preview-canvas .text-item{position:absolute;transform:translate(-50%,-50%);white-space:pre-wrap;line-height:1.15}
+.preview-canvas .empty-preview{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#667182;font-size:14px}
+.preview-controls{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:#12161a}
+.timecode{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;min-width:110px}
+.scrub{flex:1;min-width:80px}
+.scrub input{width:100%}
+.vol{display:flex;align-items:center;gap:8px;width:150px}
+.vol input{width:100%}
+/* timeline */
+.timeline{min-height:0;display:flex;flex-direction:column;background:#101318}
+.tl-toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#14181e}
+.tl-toolbar .spacer{flex:1}
+.tl-zoom{display:flex;align-items:center;gap:8px;width:220px}
+.tl-zoom input{width:100%}
+.tl-body{flex:1;min-height:0;overflow:auto;position:relative}
+.tl-inner{min-width:100%;position:relative}
+.tl-ruler{position:sticky;top:0;z-index:5;height:28px;background:#161a21;border-bottom:1px solid var(--line);margin-left:180px;cursor:pointer}
+.tl-ruler .tick{position:absolute;top:0;bottom:0;border-left:1px solid #3a4352;font-size:10px;color:#8b96a8;padding-left:4px;padding-top:4px}
+.tl-ruler .tick.minor{border-left-color:#2d3440}
+.tl-tracks{position:relative}
+.tl-track{display:grid;grid-template-columns:180px 1fr;min-height:62px;border-bottom:1px solid var(--line)}
+.tl-track.audio{min-height:54px}
+.tl-track.text{min-height:48px}
+.tl-head{padding:8px 10px;border-right:1px solid var(--line);background:#14181e;display:flex;flex-direction:column;justify-content:center;gap:6px;position:sticky;left:0;z-index:4}
+.tl-head .tname{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-head .tcontrols{display:flex;gap:4px}
+.tbtn{width:24px;height:24px;border-radius:6px;border:1px solid var(--line2);background:#1b2028;color:var(--dim);display:grid;place-items:center;padding:0}
+.tbtn:hover{color:var(--text);background:#252b35}
+.tbtn.on{color:#ffd0cc;background:#3a1f22;border-color:#6a3438}
+.tl-lane{position:relative;min-height:62px;background:linear-gradient(180deg,#12161c,#101419)}
+.tl-track.audio .tl-lane{min-height:54px}
+.tl-track.text .tl-lane{min-height:48px}
+.tl-item{position:absolute;top:6px;bottom:6px;border-radius:8px;border:1px solid rgba(255,255,255,.18);padding:6px 10px;overflow:hidden;cursor:pointer;user-select:none;min-width:24px}
+.tl-item.video{background:linear-gradient(180deg,#3a6ea8,#2a4f7a)}
+.tl-item.audio{background:linear-gradient(180deg,#4a8a62,#2f6245);top:8px;bottom:8px}
+.tl-item.text{background:linear-gradient(180deg,#8a5bb8,#5f3e82);top:8px;bottom:8px}
+.tl-item.selected{outline:2px solid #fff;box-shadow:0 0 0 2px var(--brand);z-index:2}
+.tl-item .label{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tl-item .sub{font-size:10px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tl-item .handle{position:absolute;top:0;bottom:0;width:8px;background:rgba(255,255,255,.12);cursor:ew-resize}
+.tl-item .handle.l{left:0;border-radius:8px 0 0 8px}
+.tl-item .handle.r{right:0;border-radius:0 8px 8px 0}
+.tl-item .handle:hover{background:rgba(255,255,255,.3)}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--brand);z-index:6;pointer-events:none;margin-left:180px}
+.playhead::before{content:"";position:absolute;top:-1px;left:-6px;width:14px;height:14px;background:var(--brand);clip-path:polygon(0 0,100% 0,50% 100%)}
+.tl-empty{padding:24px;color:var(--muted);font-size:12px}
+.prop-empty{color:var(--muted);padding:10px 0;font-size:12px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#232a35;color:var(--dim);font-size:11px}
+.kbd{font-size:10px;color:var(--muted);border:1px solid var(--line2);padding:1px 5px;border-radius:5px;background:#11151b}
+.help-list{display:grid;gap:6px;font-size:12px;color:var(--dim)}
+.help-list div{display:flex;justify-content:space-between;gap:10px}
+.toast{position:fixed;right:16px;bottom:16px;background:#1e232c;border:1px solid var(--line2);color:var(--text);padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;z-index:50;max-width:360px}
+.toast.show{opacity:1;transform:none}
+.progress-wrap{min-width:260px}
+.progress-bar{height:8px;background:#2a313c;border-radius:999px;overflow:hidden}
+.progress-bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),#ff8a65)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.show{display:flex}
+.modal-card{width:min(720px,100%);max-height:90vh;overflow:auto;background:#171b22;border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow)}
+.modal-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h3{margin:0;font-size:16px}
+.modal-body{padding:18px}
+.modal-foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.grid-assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.import-card{border:1px solid var(--line);background:var(--bg3);border-radius:10px;overflow:hidden;cursor:pointer}
+.import-card:hover{border-color:var(--line2)}
+.import-card .thumb{aspect-ratio:16/9;background:#0b0e13;display:grid;place-items:center;overflow:hidden}
+.import-card .thumb img{width:100%;height:100%;object-fit:cover}
+.import-card .meta{padding:8px}
+.import-card .meta b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.import-card .meta span{font-size:11px;color:var(--muted)}
+.small-note{font-size:12px;color:var(--dim);margin-top:8px}
+@media (max-width:1200px){.workspace{grid-template-columns:260px minmax(0,1fr) 280px}}
+@media (max-width:980px){.app{grid-template-rows:56px auto 260px;overflow:auto}.workspace{grid-template-columns:1fr;overflow:visible}.panel.left,.panel.right{border:0;border-bottom:1px solid var(--line);max-height:320px}.preview-stage{min-height:320px}body{overflow:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <a href="/app" class="btn ghost icon" title="Back to Knock Clips" aria-label="Back to Knock Clips" style="text-decoration:none">
+        <svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </a>
+      <img src="/brand/favicon.svg?v=2" alt="">
+      <span class="name">Knock Clips Editor</span>
+      <span class="sub">beta</span>
+    </div>
+    <input id="projectName" class="proj-name" value="Untitled project" maxlength="120" aria-label="Project name">
+    <span id="saveState" class="muted">Not saved yet</span>
+    <div class="top-actions">
+      <button class="btn ghost icon" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M7 7H3V3M3 7c2-2.5 4.5-4 7.5-4A8.5 8.5 0 1 1 4 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="btn ghost icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M17 7h4V3m0 4c-2-2.5-4.5-4-7.5-4A8.5 8.5 0 1 0 20 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="sep"></div>
+      <button class="btn" id="importMediaBtn" title="Import media files">Import</button>
+      <button class="btn" id="openProjectsBtn" title="Open projects">Projects</button>
+      <button class="btn" id="saveBtn" title="Save (Ctrl+S)">Save</button>
+      <button class="btn primary" id="exportBtn" title="Export video">Export</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="panel left">
+      <div class="side-tabs" id="leftTabs">
+        <button class="side-tab on" data-tab="media">Media</button>
+        <button class="side-tab" data-tab="audio">Audio</button>
+        <button class="side-tab" data-tab="text">Text</button>
+        <button class="side-tab" data-tab="effects">Effects</button>
+        <button class="side-tab" data-tab="transitions">Transitions</button>
+        <button class="side-tab" data-tab="captions">Captions</button>
+      </div>
+      <div class="side-body" id="leftBody"></div>
+    </aside>
+
+    <main class="preview-wrap">
+      <div class="preview-stage">
+        <div class="preview-canvas" id="previewCanvas" style="width:960px;height:540px">
+          <video id="previewVideo" class="preview-video" playsinline></video>
+          <audio id="previewAudio"></audio>
+          <div class="overlay-layer" id="overlayLayer"></div>
+          <div class="empty-preview" id="emptyPreview">Import media or open a generated clip to start editing.</div>
+        </div>
+      </div>
+      <div class="preview-controls">
+        <button class="btn icon" id="playBtn" title="Play/Pause (Space)" aria-label="Play"><svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg></button>
+        <button class="btn icon" id="splitBtn" title="Split at playhead (S)" aria-label="Split"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 7l-3 5 3 5M17 7l3 5-3 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button class="btn icon" id="deleteBtn" title="Delete selected (Del)" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6L5 7Zm3-3h8l1 3H7l1-3Z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <div class="timecode"><span id="curTime">00:00.0</span> / <span id="durTime">00:00.0</span></div>
+        <div class="scrub"><input id="scrub" type="range" min="0" max="1000" value="0"></div>
+        <div class="vol"><span class="muted">Vol</span><input id="masterVol" type="range" min="0" max="100" value="100"></div>
+      </div>
+    </main>
+
+    <aside class="panel right">
+      <div class="panel-head"><span>Properties</span><span id="selLabel" class="pill">Nothing selected</span></div>
+      <div class="side-body" id="propsBody"><div class="prop-empty">Select a clip, audio item, or text layer to edit its properties.</div></div>
+    </aside>
+  </div>
+
+  <section class="timeline">
+    <div class="tl-toolbar">
+      <button class="btn sm" id="addTextTrackBtn">+ Text</button>
+      <button class="btn sm" id="addVideoTrackBtn">+ Video track</button>
+      <button class="btn sm" id="addAudioTrackBtn">+ Audio track</button>
+      <div class="spacer"></div>
+      <span class="muted">Zoom</span>
+      <div class="tl-zoom"><input id="zoom" type="range" min="10" max="220" value="60"></div>
+      <span class="muted" id="zoomLabel">60 px/s</span>
+    </div>
+    <div class="tl-body" id="tlBody">
+      <div class="tl-inner" id="tlInner" style="width:1200px">
+        <div class="playhead" id="playhead" style="left:180px"></div>
+        <div class="tl-ruler" id="tlRuler"></div>
+        <div class="tl-tracks" id="tlTracks"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<input type="file" id="fileInput" multiple accept="video/*,audio/*,image/*" style="display:none">
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="btn ghost icon" id="modalClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+<script>
+(() => {
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const uid = () => 'i_' + Math.random().toString(36).slice(2, 10);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt = (s) => { s=Math.max(0,s||0); const m=Math.floor(s/60); const ss=(s%60).toFixed(1).padStart(4,'0'); return `${String(m).padStart(2,'0')}:${ss}`; };
+const esc = (s) => String(s??'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+const state = {
+  project: null,
+  selected: null, // {trackId,itemId}
+  playhead: 0,
+  playing: false,
+  zoom: 60, // px per second
+  masterVol: 1,
+  leftTab: 'media',
+  history: [],
+  future: [],
+  saving: false,
+  dirty: false,
+  lastSaveAt: 0,
+  exportPoll: null,
+  drag: null,
+  snap: true,
+};
+
+const els = {
+  projectName: $('#projectName'),
+  saveState: $('#saveState'),
+  leftBody: $('#leftBody'),
+  propsBody: $('#propsBody'),
+  tlTracks: $('#tlTracks'),
+  tlRuler: $('#tlRuler'),
+  tlInner: $('#tlInner'),
+  tlBody: $('#tlBody'),
+  playhead: $('#playhead'),
+  previewCanvas: $('#previewCanvas'),
+  previewVideo: $('#previewVideo'),
+  previewAudio: $('#previewAudio'),
+  overlayLayer: $('#overlayLayer'),
+  emptyPreview: $('#emptyPreview'),
+  curTime: $('#curTime'),
+  durTime: $('#durTime'),
+  scrub: $('#scrub'),
+  zoom: $('#zoom'),
+  zoomLabel: $('#zoomLabel'),
+  playIcon: $('#playIcon'),
+  toast: $('#toast'),
+  fileInput: $('#fileInput'),
+  modal: $('#modal'),
+  modalTitle: $('#modalTitle'),
+  modalBody: $('#modalBody'),
+  modalFoot: $('#modalFoot'),
+};
+
+function toast(msg, ms=2600){ els.toast.textContent=msg; els.toast.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>els.toast.classList.remove('show'), ms); }
+
+async function api(url, opts={}){
+  const res = await fetch(url, {headers: {'Content-Type':'application/json', ...(opts.headers||{})}, ...opts});
+  if(!res.ok){
+    let msg = 'Request failed';
+    try { const d = await res.json(); msg = d.detail || d.message || JSON.stringify(d); } catch { msg = await res.text().catch(()=>msg); }
+    throw new Error(msg || ('HTTP '+res.status));
+  }
+  const ct = res.headers.get('content-type')||'';
+  if(ct.includes('application/json')) return res.json();
+  return res.text();
+}
+
+function defaultProject(){
+  return {id:null,name:'Untitled project',assets:[],meta:{},timeline:{fps:30,width:1920,height:1080,duration:0,tracks:[
+    {id:'v1',type:'video',name:'Video 1',items:[],muted:false,locked:false,hidden:false},
+    {id:'v2',type:'video',name:'Video 2',items:[],muted:false,locked:false,hidden:false},
+    {id:'a1',type:'audio',name:'Audio 1',items:[],muted:false,locked:false,hidden:false},
+    {id:'t1',type:'text',name:'Text',items:[],muted:false,locked:false,hidden:false},
+  ]}};
+}
+
+function ensureProjectShape(p){
+  const d = defaultProject();
+  p = Object.assign(d, p||{});
+  p.timeline = Object.assign(d.timeline, p.timeline||{});
+  if(!Array.isArray(p.timeline.tracks) || !p.timeline.tracks.length) p.timeline.tracks = d.timeline.tracks;
+  if(!Array.isArray(p.assets)) p.assets = [];
+  for(const t of p.timeline.tracks){ if(!Array.isArray(t.items)) t.items=[]; }
+  return p;
+}
+
+function pushHistory(label=''){
+  try {
+    const snap = JSON.stringify({project: state.project, selected: state.selected});
+    if(state.history.length && state.history[state.history.length-1] === snap) return;
+    state.history.push(snap);
+    if(state.history.length > 80) state.history.shift();
+    state.future = [];
+  } catch {}
+}
+function restoreSnapshot(snap){
+  try {
+    const data = JSON.parse(snap);
+    state.project = ensureProjectShape(data.project);
+    state.selected = data.selected;
+    renderAll();
+  } catch {}
+}
+function undo(){ if(!state.history.length) return; const cur = JSON.stringify({project:state.project,selected:state.selected}); state.future.push(cur); const prev = state.history.pop(); restoreSnapshot(prev); markDirty(); }
+function redo(){ if(!state.future.length) return; const cur = JSON.stringify({project:state.project,selected:state.selected}); state.history.push(cur); const next = state.future.pop(); restoreSnapshot(next); markDirty(); }
+
+function markDirty(){ state.dirty = true; els.saveState.textContent = 'Unsaved changes'; scheduleAutosave(); }
+function markSaved(){ state.dirty = false; state.lastSaveAt = Date.now(); els.saveState.textContent = 'Saved ' + new Date().toLocaleTimeString(); }
+
+let autosaveTimer = null;
+function scheduleAutosave(){ clearTimeout(autosaveTimer); autosaveTimer = setTimeout(()=>{ if(state.project?.id) saveProject(false); }, 1500); }
+
+function timeline(){ return state.project.timeline; }
+function tracks(){ return timeline().tracks; }
+function assets(){ return state.project.assets; }
+function getAsset(id){ return assets().find(a=>a.id===id); }
+function getTrack(id){ return tracks().find(t=>t.id===id); }
+function findItem(trackId,itemId){ const tr=getTrack(trackId); if(!tr) return null; const it=tr.items.find(i=>i.id===itemId); return it?{track:tr,item:it}:null; }
+function selectedItem(){ if(!state.selected) return null; return findItem(state.selected.trackId, state.selected.itemId); }
+
+function recalcDuration(){
+  let end = 0;
+  for(const tr of tracks()) for(const it of tr.items) end = Math.max(end, (Number(it.start)||0) + (Number(it.duration)||0));
+  timeline().duration = Math.max(0, end);
+}
+
+function setPlayhead(t, {scroll=false}={}){ state.playhead = clamp(t, 0, Math.max(timeline().duration, 0.1)); els.scrub.value = String(Math.round((state.playhead/Math.max(timeline().duration,0.1))*1000)); els.curTime.textContent = fmt(state.playhead); updatePlayheadUI(); syncPreview(); if(scroll) scrollPlayheadIntoView(); }
+function updatePlayheadUI(){ const x = 180 + state.playhead * state.zoom; els.playhead.style.left = x+'px'; }
+function scrollPlayheadIntoView(){ const x = state.playhead*state.zoom; const body=els.tlBody; if(x < body.scrollLeft+40) body.scrollLeft = Math.max(0,x-40); if(x > body.scrollLeft + body.clientWidth-240) body.scrollLeft = x-200; }
+
+function renderAll(){ els.projectName.value = state.project?.name || 'Untitled project'; renderLeft(); renderTracks(); renderProps(); renderPreviewSize(); setPlayhead(state.playhead); updateDurLabel(); }
+function updateDurLabel(){ recalcDuration(); els.durTime.textContent = fmt(timeline().duration || 0); els.scrub.max = 1000; }
+
+function renderPreviewSize(){
+  const w = timeline().width || 1920; const h = timeline().height || 1080;
+  const stage = $('.preview-stage');
+  const maxW = stage.clientWidth - 36; const maxH = stage.clientHeight - 36;
+  const scale = Math.min(maxW / w, maxH / h, 1);
+  const dw = Math.max(320, Math.floor(w * scale));
+  const dh = Math.max(180, Math.floor(h * scale));
+  els.previewCanvas.style.width = dw+'px';
+  els.previewCanvas.style.height = dh+'px';
+}
+window.addEventListener('resize', renderPreviewSize);
+function renderLeft(){
+  $$('.side-tab', $('#leftTabs')).forEach(b=>b.classList.toggle('on', b.dataset.tab===state.leftTab));
+  const tab = state.leftTab;
+  if(tab==='media') return renderMediaTab();
+  if(tab==='audio') return renderAudioTab();
+  if(tab==='text') return renderTextTab();
+  if(tab==='effects') return renderEffectsTab();
+  if(tab==='transitions') return renderTransitionsTab();
+  if(tab==='captions') return renderCaptionsTab();
+}
+
+function assetIcon(kind){
+  if(kind==='audio') return '🎵';
+  if(kind==='image') return '🖼️';
+  return '🎬';
+}
+
+function renderMediaTab(){
+  const vids = assets().filter(a=>a.kind==='video' || a.kind==='image');
+  els.leftBody.innerHTML = `
+    <div class="dropzone" id="dropzone">
+      <b>Import media</b>
+      <small>Drag and drop video, image, or audio files here, or click Import.</small>
+      <div style="margin-top:10px"><button class="btn sm" id="browseBtn">Browse files</button></div>
+    </div>
+    <div class="section">
+      <h4>Project media</h4>
+      <div class="asset-list" id="assetList">
+        ${vids.length ? vids.map(a=>assetRow(a)).join('') : `<div class="muted">No media yet. Generated clips and imported files will appear here.</div>`}
+      </div>
+    </div>
+    <div class="section">
+      <h4>Generated clips</h4>
+      <div class="small-note">Load clips made by Knock Clips and add them to this project.</div>
+      <div style="margin-top:10px"><button class="btn sm" id="loadClipsBtn">Browse generated clips</button></div>
+    </div>`;
+  $('#browseBtn').onclick = ()=>els.fileInput.click();
+  $('#loadClipsBtn').onclick = openClipsBrowser;
+  bindDropzone($('#dropzone'));
+  $$('#assetList .asset').forEach(el=>bindAssetEl(el));
+}
+
+function renderAudioTab(){
+  const aud = assets().filter(a=>a.kind==='audio' || a.kind==='video');
+  els.leftBody.innerHTML = `
+    <div class="section">
+      <h4>Audio assets</h4>
+      <div class="small-note">Videos can also be used as audio sources. Drag to an audio track.</div>
+    </div>
+    <div class="asset-list" id="assetList">
+      ${aud.length ? aud.map(a=>assetRow(a,true)).join('') : `<div class="muted">No audio assets yet. Import an audio file or a video with sound.</div>`}
+    </div>
+    <div style="margin-top:12px"><button class="btn sm" id="browseAudioBtn">Import audio</button></div>`;
+  $('#browseAudioBtn').onclick = ()=>{ els.fileInput.accept='audio/*,video/*'; els.fileInput.click(); els.fileInput.accept='video/*,audio/*,image/*'; };
+  $$('#assetList .asset').forEach(el=>bindAssetEl(el, true));
+}
+
+function assetRow(a, audioMode=false){
+  const dur = a.duration ? fmt(a.duration) : (a.kind==='image' ? 'Image' : '');
+  const thumb = a.thumb ? `<img src="${esc(a.thumb)}" alt="">` : `<span>${assetIcon(a.kind)}</span>`;
+  return `<div class="asset" draggable="true" data-asset-id="${esc(a.id)}" data-audio-mode="${audioMode?'1':'0'}">
+    <div class="thumb">${thumb}</div>
+    <div class="meta"><b title="${esc(a.name)}">${esc(a.name)}</b><span>${esc(a.kind)} ${dur? '· '+esc(dur):''}</span></div>
+    <div class="actions">
+      <button class="btn ghost icon tbtn" data-add-asset="${esc(a.id)}" title="Add to timeline" aria-label="Add">+</button>
+    </div>
+  </div>`;
+}
+
+function bindAssetEl(el, audioMode=false){
+  el.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/asset-id', el.dataset.assetId); e.dataTransfer.setData('text/audio-mode', el.dataset.audioMode||'0'); });
+  const addBtn = el.querySelector('[data-add-asset]');
+  if(addBtn) addBtn.onclick = (e)=>{ e.stopPropagation(); addAssetToTimeline(el.dataset.assetId, el.dataset.audioMode==='1'); };
+  el.addEventListener('dblclick', ()=> addAssetToTimeline(el.dataset.assetId, el.dataset.audioMode==='1'));
+}
+
+function bindDropzone(zone){
+  zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', ()=>zone.classList.remove('drag'));
+  zone.addEventListener('drop', async e=>{ e.preventDefault(); zone.classList.remove('drag'); if(e.dataTransfer?.files?.length) await importFiles(e.dataTransfer.files); });
+}
+
+async function importFiles(fileList){
+  const files = [...fileList];
+  if(!files.length) return;
+  let added = 0;
+  for(const file of files){
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/editor/assets', {method:'POST', body: fd});
+      if(!res.ok){ let msg='Upload failed'; try{ const d=await res.json(); msg=d.detail||msg; }catch{} throw new Error(msg); }
+      const asset = await res.json();
+      assets().push(asset);
+      added++;
+    } catch(err){ toast('Could not import ' + file.name + ': ' + err.message, 3500); }
+  }
+  if(added){ pushHistory('import'); markDirty(); renderLeft(); toast(added + ' file' + (added>1?'s':'') + ' imported.'); }
+}
+
+function addAssetToTimeline(assetId, audioOnly=false){
+  const a = getAsset(assetId); if(!a) return;
+  let trackType = a.kind === 'audio' ? 'audio' : (audioOnly ? 'audio' : (a.kind === 'image' ? 'video' : 'video'));
+  // pick first suitable track
+  let tr = tracks().find(t=>t.type===trackType && !t.locked);
+  if(!tr && trackType==='video') tr = tracks().find(t=>t.type==='video');
+  if(!tr) { toast('No suitable track found.'); return; }
+  const start = snapTime(state.playhead);
+  const dur = a.kind==='image' ? 5 : Math.max(0.5, Number(a.duration)||5);
+  const item = makeItemForAsset(a, tr.type, start, dur);
+  pushHistory('add');
+  tr.items.push(item);
+  state.selected = {trackId: tr.id, itemId: item.id};
+  recalcDuration(); renderTracks(); renderProps(); updateDurLabel(); syncPreview(); markDirty();
+}
+
+function makeItemForAsset(a, trackType, start, dur){
+  const base = {id:uid(), type:trackType, assetId:a.id, start, duration:dur, offset:0, name:a.name};
+  if(trackType==='video'){
+    return Object.assign(base,{x:0,y:0,scale:1,rotation:0,opacity:1,volume:1,speed:1,fadeIn:0,fadeOut:0,flipX:false,flipY:false,crop:{left:0,right:0,top:0,bottom:0},filters:{brightness:1,contrast:1,saturation:1,temperature:0,tint:0,blur:0,sharpness:0,vignette:0,grayscale:0,sepia:0},transitionIn:{type:'none',duration:0.4},transitionOut:{type:'none',duration:0.4}});
+  }
+  if(trackType==='audio'){
+    return Object.assign(base,{volume:1,speed:1,fadeIn:0,fadeOut:0});
+  }
+  return base;
+}
+function renderTextTab(){
+  els.leftBody.innerHTML = `
+    <div class="section">
+      <h4>Add text</h4>
+      <div class="field"><label>Text</label><textarea id="newTextValue" placeholder="Your title or caption...">New title</textarea></div>
+      <div class="row2">
+        <div class="field"><label>Preset</label><select id="newTextPreset">
+          <option value="title">Title</option>
+          <option value="subtitle">Subtitle</option>
+          <option value="caption">Caption</option>
+          <option value="lower">Lower third</option>
+        </select></div>
+        <div class="field"><label>Duration (s)</label><input id="newTextDur" type="number" min="0.5" step="0.5" value="4"></div>
+      </div>
+      <button class="btn primary" id="addTextBtn">Add text to timeline</button>
+    </div>
+    <div class="section">
+      <h4>Tip</h4>
+      <div class="small-note">Double-click a text item in the timeline to edit it. Use the Properties panel to change font, color, position, animation, and more.</div>
+    </div>`;
+  $('#addTextBtn').onclick = () => {
+    const text = $('#newTextValue').value.trim() || 'Text';
+    const preset = $('#newTextPreset').value;
+    const dur = clamp(parseFloat($('#newTextDur').value)||4, 0.5, 300);
+    addTextItem(text, preset, dur);
+  };
+}
+
+function addTextItem(text, preset='title', dur=4){
+  let tr = tracks().find(t=>t.type==='text' && !t.locked);
+  if(!tr){ tr = {id:uid(),type:'text',name:'Text',items:[],muted:false,locked:false,hidden:false}; tracks().push(tr); }
+  const start = snapTime(state.playhead);
+  const style = textPresetStyle(preset);
+  const item = Object.assign({id:uid(),type:'text',assetId:'',start,duration:dur,offset:0,name:text.slice(0,24)||'Text',text}, style);
+  pushHistory('add text');
+  tr.items.push(item);
+  state.selected = {trackId:tr.id,itemId:item.id};
+  recalcDuration(); renderTracks(); renderProps(); updateDurLabel(); syncPreview(); markDirty();
+}
+
+function textPresetStyle(preset){
+  const base = {fontFamily:'Inter',fontSize:64,fontWeight:800,color:'#ffffff',background:'transparent',align:'center',x:0.5,y:0.5,rotation:0,opacity:1,stroke:'#000000',strokeWidth:2,shadow:6,animationIn:'fade',animationOut:'fade'};
+  if(preset==='subtitle') return Object.assign(base,{fontSize:44,fontWeight:600,y:0.82,animationIn:'slide-up'});
+  if(preset==='caption') return Object.assign(base,{fontSize:42,fontWeight:700,y:0.85,background:'rgba(0,0,0,0.55)',strokeWidth:0,shadow:0});
+  if(preset==='lower') return Object.assign(base,{fontSize:40,fontWeight:700,align:'left',x:0.12,y:0.82,animationIn:'slide-up'});
+  return Object.assign(base,{fontSize:72,y:0.35,animationIn:'pop'});
+}
+
+function renderEffectsTab(){
+  const sel = selectedItem();
+  els.leftBody.innerHTML = `
+    <div class="section">
+      <h4>Effects</h4>
+      <div class="small-note">Select a video/image clip, then apply an effect. Effects are editable in Properties.</div>
+    </div>
+    <div class="asset-list">
+      ${effectBtn('none','None','Reset all visual effects')}
+      ${effectBtn('cinematic','Cinematic','Slight contrast and warm tone')}
+      ${effectBtn('bw','Black & white','Grayscale look')}
+      ${effectBtn('sepia','Sepia','Warm vintage tone')}
+      ${effectBtn('vignette','Vignette','Darkened edges')}
+      ${effectBtn('blur','Blur','Soft blur effect')}
+      ${effectBtn('sharp','Sharpen','More crisp detail')}
+      ${effectBtn('punch','Punchy','Higher contrast and saturation')}
+    </div>`;
+  $$('#leftBody [data-effect]').forEach(btn=>btn.onclick=()=>applyEffectPreset(btn.dataset.effect));
+}
+
+function effectBtn(id,name,desc){ return `<div class="asset" data-effect="${id}" style="cursor:pointer"><div class="thumb"><span>✨</span></div><div class="meta"><b>${esc(name)}</b><span>${esc(desc)}</span></div></div>`; }
+
+function applyEffectPreset(preset){
+  const sel = selectedItem();
+  if(!sel || (sel.track.type!=='video')) { toast('Select a video/image clip first.'); return; }
+  pushHistory('effect');
+  const f = sel.item.filters = sel.item.filters || {};
+  // reset
+  Object.assign(f,{brightness:1,contrast:1,saturation:1,temperature:0,tint:0,blur:0,sharpness:0,vignette:0,grayscale:0,sepia:0});
+  if(preset==='cinematic') Object.assign(f,{brightness:0.98,contrast:1.15,saturation:0.9,temperature:0.15,vignette:0.25});
+  if(preset==='bw') Object.assign(f,{grayscale:1,contrast:1.1});
+  if(preset==='sepia') Object.assign(f,{sepia:1,saturation:0.8});
+  if(preset==='vignette') Object.assign(f,{vignette:0.6,contrast:1.05});
+  if(preset==='blur') Object.assign(f,{blur:6});
+  if(preset==='sharp') Object.assign(f,{sharpness:1.2,contrast:1.05});
+  if(preset==='punch') Object.assign(f,{contrast:1.2,saturation:1.25,brightness:1.02});
+  renderProps(); syncPreview(); markDirty(); toast('Effect applied.');
+}
+
+function renderTransitionsTab(){
+  const sel = selectedItem();
+  els.leftBody.innerHTML = `
+    <div class="section">
+      <h4>Transitions</h4>
+      <div class="small-note">Select a video clip, then apply a transition in/out. Export renders fade transitions; preview shows fade/crossfade.</div>
+    </div>
+    <div class="section">
+      <h4>Apply to selected clip</h4>
+      <div class="field"><label>Transition in</label>
+        <select id="trIn"><option value="none">None</option><option value="fade">Fade</option><option value="crossfade">Cross dissolve</option><option value="slide">Slide</option><option value="wipe">Wipe</option><option value="zoom">Zoom</option></select>
+      </div>
+      <div class="field"><label>Transition out</label>
+        <select id="trOut"><option value="none">None</option><option value="fade">Fade</option><option value="crossfade">Cross dissolve</option><option value="slide">Slide</option><option value="wipe">Wipe</option><option value="zoom">Zoom</option></select>
+      </div>
+      <div class="field"><label>Duration (s)</label><input id="trDur" type="number" min="0" max="5" step="0.1" value="0.4"></div>
+      <button class="btn" id="applyTrBtn">Apply transition</button>
+    </div>`;
+  if(sel && sel.track.type==='video'){
+    $('#trIn').value = sel.item.transitionIn?.type || 'none';
+    $('#trOut').value = sel.item.transitionOut?.type || 'none';
+    $('#trDur').value = sel.item.transitionIn?.duration || 0.4;
+  }
+  $('#applyTrBtn').onclick = () => {
+    const s = selectedItem(); if(!s || s.track.type!=='video'){ toast('Select a video clip first.'); return; }
+    pushHistory('transition');
+    const dur = clamp(parseFloat($('#trDur').value)||0.4,0,5);
+    s.item.transitionIn = {type: $('#trIn').value, duration: dur};
+    s.item.transitionOut = {type: $('#trOut').value, duration: dur};
+    renderProps(); markDirty(); toast('Transition applied.');
+  };
+}
+
+function renderCaptionsTab(){
+  els.leftBody.innerHTML = `
+    <div class="section">
+      <h4>Captions / subtitles</h4>
+      <div class="small-note">Import an SRT file as text layers, or add caption text manually.</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" id="importSrtBtn">Import SRT</button>
+        <button class="btn sm" id="addCaptionBtn">Add caption</button>
+      </div>
+      <input type="file" id="srtInput" accept=".srt,text/plain" style="display:none">
+    </div>
+    <div class="section">
+      <h4>Caption text</h4>
+      <div class="field"><label>Text</label><textarea id="captionText" placeholder="Caption text..."></textarea></div>
+      <div class="field"><label>Duration (s)</label><input id="captionDur" type="number" min="0.5" step="0.1" value="3"></div>
+      <button class="btn" id="addCaptionNowBtn">Add at playhead</button>
+    </div>`;
+  $('#importSrtBtn').onclick = ()=>$('#srtInput').click();
+  $('#srtInput').onchange = async (e)=>{ const f=e.target.files?.[0]; if(f) await importSRT(f); e.target.value=''; };
+  $('#addCaptionBtn').onclick = ()=>{ $('#captionText').focus(); };
+  $('#addCaptionNowBtn').onclick = ()=>{
+    const text = $('#captionText').value.trim(); if(!text){ toast('Type a caption first.'); return; }
+    const dur = clamp(parseFloat($('#captionDur').value)||3,0.5,60);
+    addTextItem(text,'caption',dur);
+    $('#captionText').value='';
+  };
+}
+
+function parseSRT(text){
+  const blocks = text.replace(/\r/g,'').split(/\n\n+/);
+  const out = [];
+  for(const b of blocks){
+    const lines = b.split('\n').filter(Boolean);
+    if(lines.length < 2) continue;
+    const timeLine = lines.find(l=>l.includes('-->'));
+    if(!timeLine) continue;
+    const m = timeLine.match(/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/);
+    if(!m) continue;
+    const s = (+m[1])*3600 + (+m[2])*60 + (+m[3]) + (+m[4])/1000;
+    const e = (+m[5])*3600 + (+m[6])*60 + (+m[7]) + (+m[8])/1000;
+    const textLines = lines.filter(l=>l!==timeLine && !/^\d+$/.test(l.trim()));
+    const t = textLines.join('\n').trim();
+    if(t && e>s) out.push({start:s,end:e,text:t});
+  }
+  return out;
+}
+
+async function importSRT(file){
+  try {
+    const txt = await file.text();
+    const cues = parseSRT(txt);
+    if(!cues.length){ toast('No captions found in that SRT file.'); return; }
+    pushHistory('import srt');
+    let tr = tracks().find(t=>t.type==='text' && !t.locked);
+    if(!tr){ tr={id:uid(),type:'text',name:'Text',items:[],muted:false,locked:false,hidden:false}; tracks().push(tr); }
+    for(const c of cues){
+      tr.items.push(Object.assign({id:uid(),type:'text',assetId:'',start:c.start,duration:Math.max(0.2,c.end-c.start),offset:0,name:c.text.slice(0,24),text:c.text}, textPresetStyle('caption')));
+    }
+    recalcDuration(); renderTracks(); renderProps(); updateDurLabel(); markDirty(); toast(cues.length + ' captions imported.');
+  } catch(err){ toast('Could not import SRT: ' + err.message); }
+}
+function renderProps(){
+  const sel = selectedItem();
+  if(!sel){ els.selLabel.textContent='Nothing selected'; els.propsBody.innerHTML='<div class="prop-empty">Select a clip, audio item, or text layer to edit its properties.</div>'; return; }
+  const {track,item} = sel;
+  els.selLabel.textContent = track.type;
+  if(track.type==='text') return renderTextProps(track,item);
+  if(track.type==='audio') return renderAudioProps(track,item);
+  return renderVideoProps(track,item);
+}
+
+function numField(id,label,val,step=1,min=null,max=null){
+  return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="number" value="${val}" step="${step}" ${min!==null?`min="${min}"`:''} ${max!==null?`max="${max}"`:''}></div>`;
+}
+function rangeField(id,label,val,min,max,step=0.01){
+  return `<div class="field"><label for="${id}">${label} <span class="muted" id="${id}_v">${val}</span></label><input id="${id}" type="range" value="${val}" min="${min}" max="${max}" step="${step}"></div>`;
+}
+function textField(id,label,val){ return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="text" value="${esc(val)}"></div>`; }
+function selectField(id,label,val,options){ return `<div class="field"><label for="${id}">${label}</label><select id="${id}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`; }
+
+function renderVideoProps(track,item){
+  const f = item.filters || {};
+  els.propsBody.innerHTML = `
+    <div class="section"><h4>Clip</h4>
+      ${textField('p_name','Name', item.name||'')}
+      <div class="row2">${numField('p_start','Start (s)', item.start.toFixed(2), 0.1, 0)}${numField('p_dur','Duration (s)', item.duration.toFixed(2), 0.1, 0.05)}</div>
+      <div class="row2">${numField('p_off','Source offset (s)', (item.offset||0).toFixed(2), 0.1, 0)}${numField('p_speed','Speed', item.speed||1, 0.1, 0.1, 10)}</div>
+    </div>
+    <div class="section"><h4>Transform</h4>
+      <div class="row2">${numField('p_x','X offset', item.x||0, 1)}${numField('p_y','Y offset', item.y||0, 1)}</div>
+      <div class="row2">${numField('p_scale','Scale', item.scale||1, 0.05, 0.05, 20)}${numField('p_rot','Rotation', item.rotation||0, 1, -3600, 3600)}</div>
+      ${rangeField('p_opacity','Opacity', item.opacity??1, 0, 1, 0.01)}
+      <div class="row2"><label class="inline"><input type="checkbox" id="p_flipx" ${item.flipX?'checked':''}> Flip H</label><label class="inline"><input type="checkbox" id="p_flipy" ${item.flipY?'checked':''}> Flip V</label></div>
+    </div>
+    <div class="section"><h4>Audio</h4>
+      ${rangeField('p_vol','Volume', item.volume??1, 0, 4, 0.01)}
+      <div class="row2">${numField('p_fin','Fade in (s)', item.fadeIn||0, 0.1, 0, 30)}${numField('p_fout','Fade out (s)', item.fadeOut||0, 0.1, 0, 30)}</div>
+    </div>
+    <div class="section"><h4>Color / Effects</h4>
+      ${rangeField('p_bright','Brightness', f.brightness??1, 0, 3, 0.01)}
+      ${rangeField('p_contrast','Contrast', f.contrast??1, 0, 3, 0.01)}
+      ${rangeField('p_sat','Saturation', f.saturation??1, 0, 3, 0.01)}
+      ${rangeField('p_blur','Blur', f.blur||0, 0, 30, 0.5)}
+      ${rangeField('p_vig','Vignette', f.vignette||0, 0, 1, 0.01)}
+      ${rangeField('p_gray','Grayscale', f.grayscale||0, 0, 1, 0.01)}
+      ${rangeField('p_sepia','Sepia', f.sepia||0, 0, 1, 0.01)}
+    </div>
+    <div class="section"><h4>Transition</h4>
+      ${selectField('p_trin','Transition in', item.transitionIn?.type||'none', [['none','None'],['fade','Fade'],['crossfade','Cross dissolve'],['slide','Slide'],['wipe','Wipe'],['zoom','Zoom']])}
+      ${selectField('p_trout','Transition out', item.transitionOut?.type||'none', [['none','None'],['fade','Fade'],['crossfade','Cross dissolve'],['slide','Slide'],['wipe','Wipe'],['zoom','Zoom']])}
+      ${numField('p_trdur','Transition duration (s)', item.transitionIn?.duration||0.4, 0.1, 0, 5)}
+    </div>
+    <div class="section"><button class="btn sm" id="dupItemBtn">Duplicate</button> <button class="btn sm" id="delItemBtn">Delete</button></div>
+  `;
+  bindVideoProps(track,item);
+}
+
+function bindVideoProps(track,item){
+  const on = (id, fn, ev='input')=>{ const el=$('#'+id); if(el) el.addEventListener(ev, ()=>{ pushHistoryDebounced(); fn(el); renderTracks(); updateDurLabel(); syncPreview(); markDirty(); }); };
+  const onC = (id, fn)=>{ const el=$('#'+id); if(el) el.addEventListener('change', ()=>{ pushHistory('prop'); fn(el); renderTracks(); updateDurLabel(); syncPreview(); markDirty(); }); };
+  onC('p_name', el=>item.name=el.value);
+  onC('p_start', el=>item.start=clamp(parseFloat(el.value)||0,0,86400));
+  onC('p_dur', el=>item.duration=clamp(parseFloat(el.value)||0.1,0.05,86400));
+  onC('p_off', el=>item.offset=clamp(parseFloat(el.value)||0,0,86400));
+  onC('p_speed', el=>item.speed=clamp(parseFloat(el.value)||1,0.1,10));
+  on('p_x', el=>item.x=parseFloat(el.value)||0); on('p_y', el=>item.y=parseFloat(el.value)||0);
+  on('p_scale', el=>item.scale=clamp(parseFloat(el.value)||1,0.05,20));
+  on('p_rot', el=>item.rotation=parseFloat(el.value)||0);
+  on('p_opacity', el=>{ item.opacity=clamp(parseFloat(el.value)||0,0,1); $('#p_opacity_v').textContent=item.opacity.toFixed(2); });
+  onC('p_flipx', el=>item.flipX=el.checked); onC('p_flipy', el=>item.flipY=el.checked);
+  on('p_vol', el=>{ item.volume=clamp(parseFloat(el.value)||0,0,4); $('#p_vol_v').textContent=item.volume.toFixed(2); });
+  onC('p_fin', el=>item.fadeIn=clamp(parseFloat(el.value)||0,0,30));
+  onC('p_fout', el=>item.fadeOut=clamp(parseFloat(el.value)||0,0,30));
+  const bindF = (id,key,labelId)=> on(id, el=>{ item.filters=item.filters||{}; item.filters[key]=parseFloat(el.value); if(labelId) $(labelId).textContent=String(el.value); });
+  bindF('p_bright','brightness','#p_bright_v'); bindF('p_contrast','contrast','#p_contrast_v'); bindF('p_sat','saturation','#p_sat_v');
+  bindF('p_blur','blur','#p_blur_v'); bindF('p_vig','vignette','#p_vig_v'); bindF('p_gray','grayscale','#p_gray_v'); bindF('p_sepia','sepia','#p_sepia_v');
+  onC('p_trin', el=>{ item.transitionIn=item.transitionIn||{type:'none',duration:0.4}; item.transitionIn.type=el.value; });
+  onC('p_trout', el=>{ item.transitionOut=item.transitionOut||{type:'none',duration:0.4}; item.transitionOut.type=el.value; });
+  onC('p_trdur', el=>{ const d=clamp(parseFloat(el.value)||0.4,0,5); item.transitionIn=item.transitionIn||{type:'none',duration:d}; item.transitionOut=item.transitionOut||{type:'none',duration:d}; item.transitionIn.duration=d; item.transitionOut.duration=d; });
+  $('#dupItemBtn').onclick=()=>duplicateSelected();
+  $('#delItemBtn').onclick=()=>deleteSelected();
+}
+
+function renderAudioProps(track,item){
+  els.propsBody.innerHTML = `
+    <div class="section"><h4>Audio clip</h4>
+      ${textField('p_name','Name', item.name||'')}
+      <div class="row2">${numField('p_start','Start (s)', item.start.toFixed(2), 0.1, 0)}${numField('p_dur','Duration (s)', item.duration.toFixed(2), 0.1, 0.05)}</div>
+      <div class="row2">${numField('p_off','Source offset (s)', (item.offset||0).toFixed(2), 0.1, 0)}${numField('p_speed','Speed', item.speed||1, 0.1, 0.1, 10)}</div>
+      ${rangeField('p_vol','Volume', item.volume??1, 0, 4, 0.01)}
+      <div class="row2">${numField('p_fin','Fade in (s)', item.fadeIn||0, 0.1, 0, 30)}${numField('p_fout','Fade out (s)', item.fadeOut||0, 0.1, 0, 30)}</div>
+    </div>
+    <div class="section"><button class="btn sm" id="dupItemBtn">Duplicate</button> <button class="btn sm" id="delItemBtn">Delete</button></div>`;
+  const onC=(id,fn)=>{ const el=$('#'+id); if(el) el.addEventListener('change', ()=>{ pushHistory('prop'); fn(el); renderTracks(); updateDurLabel(); syncPreview(); markDirty(); }); };
+  const on=(id,fn)=>{ const el=$('#'+id); if(el) el.addEventListener('input', ()=>{ pushHistoryDebounced(); fn(el); renderTracks(); updateDurLabel(); syncPreview(); markDirty(); }); };
+  onC('p_name',el=>item.name=el.value);
+  onC('p_start',el=>item.start=clamp(parseFloat(el.value)||0,0,86400));
+  onC('p_dur',el=>item.duration=clamp(parseFloat(el.value)||0.1,0.05,86400));
+  onC('p_off',el=>item.offset=clamp(parseFloat(el.value)||0,0,86400));
+  onC('p_speed',el=>item.speed=clamp(parseFloat(el.value)||1,0.1,10));
+  on('p_vol', el=>{ item.volume=clamp(parseFloat(el.value)||0,0,4); $('#p_vol_v').textContent=item.volume.toFixed(2); });
+  onC('p_fin',el=>item.fadeIn=clamp(parseFloat(el.value)||0,0,30));
+  onC('p_fout',el=>item.fadeOut=clamp(parseFloat(el.value)||0,0,30));
+  $('#dupItemBtn').onclick=()=>duplicateSelected();
+  $('#delItemBtn').onclick=()=>deleteSelected();
+}
+
+function renderTextProps(track,item){
+  els.propsBody.innerHTML = `
+    <div class="section"><h4>Text</h4>
+      <div class="field"><label for="p_text">Content</label><textarea id="p_text">${esc(item.text||'')}</textarea></div>
+      <div class="row2">${numField('p_start','Start (s)', item.start.toFixed(2), 0.1, 0)}${numField('p_dur','Duration (s)', item.duration.toFixed(2), 0.1, 0.05)}</div>
+    </div>
+    <div class="section"><h4>Style</h4>
+      ${selectField('p_font','Font family', item.fontFamily||'Inter', [['Inter','Inter'],['Geist','Geist'],['Arial','Arial'],['Georgia','Georgia'],['Verdana','Verdana'],['Trebuchet MS','Trebuchet MS']])}
+      <div class="row2">${numField('p_fs','Font size', item.fontSize||64, 1, 8, 400)}${numField('p_fw','Weight', item.fontWeight||700, 100, 100, 900)}</div>
+      <div class="row2">${textField('p_color','Color', item.color||'#ffffff')}${textField('p_bg','Background', item.background||'transparent')}</div>
+      ${selectField('p_align','Align', item.align||'center', [['left','Left'],['center','Center'],['right','Right']])}
+      <div class="row2">${numField('p_x','X (0-1)', item.x??0.5, 0.01, 0, 1)}${numField('p_y','Y (0-1)', item.y??0.5, 0.01, 0, 1)}</div>
+      <div class="row2">${numField('p_rot','Rotation', item.rotation||0, 1)}${rangeField('p_opacity','Opacity', item.opacity??1,0,1,0.01)}</div>
+      <div class="row2">${textField('p_stroke','Stroke color', item.stroke||'#000000')}${numField('p_sw','Stroke width', item.strokeWidth||0,1,0,20)}</div>
+      ${numField('p_shadow','Shadow', item.shadow||0,1,0,50)}
+      <div class="row2">${selectField('p_ain','Animation in', item.animationIn||'none', [['none','None'],['fade','Fade'],['slide-up','Slide up'],['slide-down','Slide down'],['pop','Pop']])}${selectField('p_aout','Animation out', item.animationOut||'none', [['none','None'],['fade','Fade'],['slide-up','Slide up'],['slide-down','Slide down'],['pop','Pop']])}</div>
+    </div>
+    <div class="section"><button class="btn sm" id="dupItemBtn">Duplicate</button> <button class="btn sm" id="delItemBtn">Delete</button></div>`;
+  const onC=(id,fn)=>{ const el=$('#'+id); if(el) el.addEventListener('change', ()=>{ pushHistory('prop'); fn(el); renderTracks(); updateDurLabel(); syncPreview(); markDirty(); }); };
+  const on=(id,fn)=>{ const el=$('#'+id); if(el) el.addEventListener('input', ()=>{ pushHistoryDebounced(); fn(el); renderTracks(); syncPreview(); markDirty(); }); };
+  on('p_text',el=>item.text=el.value);
+  onC('p_start',el=>item.start=clamp(parseFloat(el.value)||0,0,86400));
+  onC('p_dur',el=>item.duration=clamp(parseFloat(el.value)||0.1,0.05,86400));
+  onC('p_font',el=>item.fontFamily=el.value); onC('p_fs',el=>item.fontSize=clamp(parseInt(el.value)||64,8,400)); onC('p_fw',el=>item.fontWeight=clamp(parseInt(el.value)||700,100,900));
+  on('p_color',el=>item.color=el.value); on('p_bg',el=>item.background=el.value); onC('p_align',el=>item.align=el.value);
+  onC('p_x',el=>item.x=clamp(parseFloat(el.value)||0,0,1)); onC('p_y',el=>item.y=clamp(parseFloat(el.value)||0,0,1));
+  onC('p_rot',el=>item.rotation=parseFloat(el.value)||0);
+  on('p_opacity',el=>{ item.opacity=clamp(parseFloat(el.value)||0,0,1); $('#p_opacity_v').textContent=item.opacity.toFixed(2); });
+  on('p_stroke',el=>item.stroke=el.value); onC('p_sw',el=>item.strokeWidth=clamp(parseFloat(el.value)||0,0,20)); onC('p_shadow',el=>item.shadow=clamp(parseFloat(el.value)||0,0,50));
+  onC('p_ain',el=>item.animationIn=el.value); onC('p_aout',el=>item.animationOut=el.value);
+  $('#dupItemBtn').onclick=()=>duplicateSelected();
+  $('#delItemBtn').onclick=()=>deleteSelected();
+}
+
+let propHistTimer=null;
+function pushHistoryDebounced(){ clearTimeout(propHistTimer); propHistTimer=setTimeout(()=>pushHistory('prop'), 350); }
+function renderTracks(){
+  recalcDuration();
+  const totalW = Math.max(1200, Math.ceil((Math.max(timeline().duration, 30) + 10) * state.zoom));
+  els.tlInner.style.width = (180 + totalW) + 'px';
+  renderRuler(totalW);
+  els.tlTracks.innerHTML = tracks().map(tr => renderTrack(tr, totalW)).join('');
+  bindTrackEvents();
+  updatePlayheadUI();
+}
+
+function renderRuler(totalW){
+  const step = state.zoom >= 120 ? 1 : state.zoom >= 60 ? 2 : state.zoom >= 30 ? 5 : 10;
+  let html = '';
+  for(let s=0; s*state.zoom <= totalW; s+=step){
+    const x = s*state.zoom;
+    html += `<div class="tick" style="left:${x}px">${fmtLabel(s)}</div>`;
+  }
+  els.tlRuler.innerHTML = html;
+  els.tlRuler.style.width = totalW + 'px';
+}
+function fmtLabel(s){ const m=Math.floor(s/60); const ss=String(Math.floor(s%60)).padStart(2,'0'); return `${m}:${ss}`; }
+
+function renderTrack(tr, totalW){
+  const items = tr.items.map(it => renderItem(tr,it)).join('');
+  return `<div class="tl-track ${esc(tr.type)}" data-track-id="${esc(tr.id)}">
+    <div class="tl-head">
+      <div class="tname" title="${esc(tr.name)}">${esc(tr.name)}</div>
+      <div class="tcontrols">
+        <button class="tbtn ${tr.muted?'on':''}" data-track-act="mute" title="Mute">${tr.muted?'M':'M'}</button>
+        <button class="tbtn ${tr.hidden?'on':''}" data-track-act="hide" title="Hide">${tr.hidden?'H':'H'}</button>
+        <button class="tbtn ${tr.locked?'on':''}" data-track-act="lock" title="Lock">${tr.locked?'L':'L'}</button>
+      </div>
+    </div>
+    <div class="tl-lane" data-lane-id="${esc(tr.id)}" style="width:${totalW}px">${items || `<div class="tl-empty" style="position:absolute;left:10px;top:16px">Drop media here</div>`}</div>
+  </div>`;
+}
+
+function renderItem(tr,it){
+  const left = (it.start||0) * state.zoom;
+  const width = Math.max(24, (it.duration||0.1) * state.zoom);
+  const sel = state.selected && state.selected.trackId===tr.id && state.selected.itemId===it.id;
+  const label = it.name || (it.type==='text' ? (it.text||'Text').slice(0,20) : 'Item');
+  const sub = it.type==='text' ? '' : fmt(it.duration);
+  return `<div class="tl-item ${esc(tr.type)} ${sel?'selected':''}" data-item-id="${esc(it.id)}" data-track-id="${esc(tr.id)}" style="left:${left}px;width:${width}px">
+    <div class="handle l" data-handle="l"></div>
+    <div class="label">${esc(label)}</div>
+    <div class="sub">${esc(sub)}</div>
+    <div class="handle r" data-handle="r"></div>
+  </div>`;
+}
+
+function bindTrackEvents(){
+  $$('.tl-lane').forEach(lane=>{
+    lane.addEventListener('dragover', e=>{ if(e.dataTransfer?.types?.includes('text/asset-id')) e.preventDefault(); });
+    lane.addEventListener('drop', e=>{
+      const assetId = e.dataTransfer?.getData('text/asset-id');
+      if(!assetId) return;
+      e.preventDefault();
+      const audioMode = e.dataTransfer.getData('text/audio-mode')==='1';
+      const laneId = lane.dataset.laneId;
+      const tr = getTrack(laneId); if(!tr || tr.locked) return;
+      const rect = lane.getBoundingClientRect();
+      const x = e.clientX - rect.left + els.tlBody.scrollLeft - 0; // lane is inside scroll
+      // compute time from lane-local x
+      const laneRect = lane.getBoundingClientRect();
+      const localX = e.clientX - laneRect.left;
+      const t = snapTime(Math.max(0, localX / state.zoom));
+      const a = getAsset(assetId); if(!a) return;
+      // if dropped onto audio track but asset is video and not audioMode, still allow (audio from video)
+      if(tr.type==='text'){ toast('Drop text from the Text panel.'); return; }
+      if(tr.type==='audio' && a.kind==='image'){ toast('Images do not have audio.'); return; }
+      if(tr.type==='video' && a.kind==='audio'){ toast('Drop audio onto an audio track.'); return; }
+      const dur = a.kind==='image' ? 5 : Math.max(0.5, Number(a.duration)||5);
+      pushHistory('drop');
+      const item = makeItemForAsset(a, tr.type, t, dur);
+      tr.items.push(item);
+      state.selected = {trackId:tr.id,itemId:item.id};
+      recalcDuration(); renderTracks(); renderProps(); updateDurLabel(); markDirty();
+    });
+  });
+
+  $$('.tl-item').forEach(el=>{
+    el.addEventListener('mousedown', onItemMouseDown);
+    el.addEventListener('dblclick', (e)=>{
+      const found = findItem(el.dataset.trackId, el.dataset.itemId);
+      if(found && found.track.type==='text'){ state.selected={trackId:found.track.id,itemId:found.item.id}; renderProps(); const ta=$('#p_text'); if(ta){ ta.focus(); ta.select(); } }
+    });
+  });
+
+  $$('[data-track-act]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const tr = getTrack(btn.closest('.tl-track').dataset.trackId); if(!tr) return;
+      pushHistory('track');
+      const act = btn.dataset.trackAct;
+      if(act==='mute') tr.muted=!tr.muted;
+      if(act==='hide') tr.hidden=!tr.hidden;
+      if(act==='lock') tr.locked=!tr.locked;
+      renderTracks(); markDirty(); syncPreview();
+    };
+  });
+
+  // ruler seek
+  els.tlRuler.onmousedown = (e)=>{
+    const rect = els.tlRuler.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    setPlayhead(snapTime(Math.max(0, x/state.zoom)));
+    const move = (ev)=>{ const xx = ev.clientX - rect.left; setPlayhead(snapTime(Math.max(0, xx/state.zoom))); };
+    const up = ()=>{ window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  };
+}
+
+function snapTime(t){
+  if(!state.snap) return t;
+  // snap to seconds grid, playhead, and item edges
+  const threshold = 8 / state.zoom;
+  let best = t; let bestD = threshold;
+  const candidates = [Math.round(t), state.playhead];
+  for(const tr of tracks()) for(const it of tr.items){ candidates.push(it.start, it.start+it.duration); }
+  for(const c of candidates){ const d=Math.abs(c-t); if(d<bestD){ bestD=d; best=c; } }
+  return Math.max(0, best);
+}
+
+function onItemMouseDown(e){
+  if(e.button !== 0) return;
+  const itemEl = e.currentTarget;
+  const trackId = itemEl.dataset.trackId;
+  const itemId = itemEl.dataset.itemId;
+  const found = findItem(trackId,itemId);
+  if(!found) return;
+  if(found.track.locked) { toast('Track is locked.'); return; }
+  state.selected = {trackId,itemId};
+  renderProps();
+  $$('.tl-item.selected').forEach(n=>n.classList.remove('selected'));
+  itemEl.classList.add('selected');
+
+  const handle = e.target.dataset.handle || null;
+  const startX = e.clientX;
+  const orig = {start:found.item.start, duration:found.item.duration, offset:found.item.offset||0};
+  pushHistory('move');
+  const onMove = (ev)=>{
+    const dx = ev.clientX - startX;
+    const dt = dx / state.zoom;
+    if(handle==='l'){
+      const newStart = snapTime(clamp(orig.start + dt, 0, orig.start + orig.duration - 0.05));
+      const delta = newStart - orig.start;
+      found.item.start = newStart;
+      found.item.duration = clamp(orig.duration - delta, 0.05, 86400);
+      found.item.offset = clamp(orig.offset + delta, 0, 86400);
+    } else if(handle==='r'){
+      found.item.duration = clamp(snapTime(orig.duration + dt), 0.05, 86400);
+      // keep snapped end nice
+      const end = snapTime(found.item.start + found.item.duration);
+      found.item.duration = clamp(end - found.item.start, 0.05, 86400);
+    } else {
+      found.item.start = snapTime(clamp(orig.start + dt, 0, 86400));
+    }
+    renderTracks();
+    // keep selection
+    const el2 = $(`.tl-item[data-track-id="${CSS.escape(trackId)}"][data-item-id="${CSS.escape(itemId)}"]`);
+    if(el2) el2.classList.add('selected');
+  };
+  const onUp = ()=>{ window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); recalcDuration(); updateDurLabel(); renderProps(); syncPreview(); markDirty(); };
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  e.preventDefault();
+}
+function getActiveVideoItem(){
+  // topmost non-hidden, non-muted video track item under playhead
+  const t = state.playhead;
+  const vtracks = tracks().filter(tr=>tr.type==='video' && !tr.hidden);
+  // later tracks in array are lower? we'll treat earlier as higher priority only by order; better use last as top
+  for(let i=vtracks.length-1;i>=0;i--){
+    const tr=vtracks[i];
+    for(const it of tr.items){
+      if(t >= it.start && t < it.start + it.duration) return {track:tr,item:it};
+    }
+  }
+  return null;
+}
+function getActiveAudioItems(){
+  const t = state.playhead;
+  const out = [];
+  for(const tr of tracks()){
+    if(tr.type!=='audio' || tr.muted) continue;
+    for(const it of tr.items){ if(t >= it.start && t < it.start + it.duration) out.push({track:tr,item:it}); }
+  }
+  // also include audio from visible video items
+  for(const tr of tracks()){
+    if(tr.type!=='video' || tr.muted) continue;
+    for(const it of tr.items){ if(t >= it.start && t < it.start + it.duration) out.push({track:tr,item:it,fromVideo:true}); }
+  }
+  return out;
+}
+
+const audioPool = new Map(); // itemId -> HTMLAudioElement
+function getAudioEl(key){ if(!audioPool.has(key)){ const a=new Audio(); a.preload='auto'; audioPool.set(key,a);} return audioPool.get(key); }
+
+function syncPreview(){
+  const active = getActiveVideoItem();
+  els.emptyPreview.style.display = active ? 'none' : 'flex';
+  if(active){
+    const a = getAsset(active.item.assetId);
+    if(a && (a.kind==='video' || a.kind==='image')){
+      if(a.kind==='image'){
+        els.previewVideo.style.display='none';
+        els.previewVideo.pause();
+        renderImagePreview(a, active.item);
+      } else {
+        clearImagePreview();
+        els.previewVideo.style.display='block';
+        const src = a.src;
+        if(els.previewVideo.dataset.assetId !== a.id){ els.previewVideo.src = src; els.previewVideo.dataset.assetId = a.id; }
+        applyVideoFilters(active.item);
+        const localT = (state.playhead - active.item.start) * (active.item.speed||1) + (active.item.offset||0);
+        if(Math.abs((els.previewVideo.currentTime||0) - localT) > 0.25) {
+          try { els.previewVideo.currentTime = Math.max(0, localT); } catch {}
+        }
+        els.previewVideo.playbackRate = clamp(active.item.speed||1, 0.1, 10);
+        els.previewVideo.volume = clamp((active.item.volume ?? 1) * state.masterVol, 0, 1);
+        els.previewVideo.muted = (active.item.volume ?? 1) <= 0 || state.masterVol<=0;
+        if(state.playing) els.previewVideo.play().catch(()=>{}); else els.previewVideo.pause();
+      }
+    } else {
+      els.previewVideo.style.display='none'; els.previewVideo.pause(); clearImagePreview();
+    }
+  } else {
+    els.previewVideo.pause(); els.previewVideo.style.display='none'; clearImagePreview();
+  }
+  renderTextOverlays();
+  syncAudio();
+}
+
+let imagePreviewEl = null;
+function renderImagePreview(asset, item){
+  if(!imagePreviewEl){ imagePreviewEl = document.createElement('img'); imagePreviewEl.style.position='absolute'; imagePreviewEl.style.inset='0'; imagePreviewEl.style.width='100%'; imagePreviewEl.style.height='100%'; imagePreviewEl.style.objectFit='contain'; els.previewCanvas.insertBefore(imagePreviewEl, els.overlayLayer); }
+  if(imagePreviewEl.dataset.assetId !== asset.id) { imagePreviewEl.src = asset.src; imagePreviewEl.dataset.assetId = asset.id; }
+  imagePreviewEl.style.display='block';
+  applyVideoFilters(item, imagePreviewEl);
+}
+function clearImagePreview(){ if(imagePreviewEl){ imagePreviewEl.style.display='none'; } }
+
+function applyVideoFilters(item, target){
+  const el = target || els.previewVideo;
+  const f = item.filters || {};
+  const parts = [];
+  const b=f.brightness??1, c=f.contrast??1, s=f.saturation??1;
+  parts.push(`brightness(${b})`); parts.push(`contrast(${c})`); parts.push(`saturate(${s})`);
+  if((f.blur||0)>0) parts.push(`blur(${f.blur}px)`);
+  if((f.grayscale||0)>0) parts.push(`grayscale(${f.grayscale})`);
+  if((f.sepia||0)>0) parts.push(`sepia(${f.sepia})`);
+  el.style.filter = parts.join(' ');
+  el.style.opacity = String(item.opacity ?? 1);
+  const tr = [];
+  tr.push(`translate(${item.x||0}px, ${item.y||0}px)`);
+  tr.push(`scale(${(item.scale||1) * (item.flipX?-1:1)}, ${(item.scale||1) * (item.flipY?-1:1)})`);
+  tr.push(`rotate(${item.rotation||0}deg)`);
+  el.style.transform = tr.join(' ');
+}
+
+function renderTextOverlays(){
+  const t = state.playhead;
+  const items = [];
+  for(const tr of tracks()){
+    if(tr.type!=='text' || tr.hidden) continue;
+    for(const it of tr.items){ if(t >= it.start && t < it.start + it.duration) items.push(it); }
+  }
+  els.overlayLayer.innerHTML = items.map(it=>{
+    const style = `left:${(it.x??0.5)*100}%;top:${(it.y??0.5)*100}%;color:${esc(it.color||'#fff')};font-family:${esc(it.fontFamily||'Inter')},sans-serif;font-size:${(it.fontSize||64) * (els.previewCanvas.clientHeight/1080)}px;font-weight:${it.fontWeight||700};opacity:${it.opacity??1};transform:translate(-50%,-50%) rotate(${it.rotation||0}deg);text-align:${esc(it.align||'center')};${it.background && it.background!=='transparent' ? `background:${esc(it.background)};padding:.2em .35em;border-radius:.15em;`:''}${(it.strokeWidth||0)>0?`-webkit-text-stroke:${Math.max(0,it.strokeWidth||0) * (els.previewCanvas.clientHeight/1080)}px ${esc(it.stroke||'#000')};`:''}${(it.shadow||0)>0?`text-shadow:0 ${Math.max(1,(it.shadow||0)/10)}px ${Math.max(2,(it.shadow||0)/3)}px rgba(0,0,0,.8);`:''}`;
+    return `<div class="text-item" style="${style}">${esc(it.text||'')}</div>`;
+  }).join('');
+}
+
+function syncAudio(){
+  const active = getActiveAudioItems();
+  const wanted = new Set();
+  for(const entry of active){
+    const a = getAsset(entry.item.assetId); if(!a) continue;
+    // skip the main previewVideo's audio if it's the same visual item (we already control it)
+    const visual = getActiveVideoItem();
+    if(entry.fromVideo && visual && visual.item.id === entry.item.id) continue;
+    const key = entry.item.id;
+    wanted.add(key);
+    const el = getAudioEl(key);
+    if(el.dataset.src !== a.src){ el.src = a.src; el.dataset.src = a.src; }
+    const localT = (state.playhead - entry.item.start) * (entry.item.speed||1) + (entry.item.offset||0);
+    if(Math.abs((el.currentTime||0)-localT) > 0.3){ try{ el.currentTime = Math.max(0, localT); }catch{} }
+    el.playbackRate = clamp(entry.item.speed||1,0.1,10);
+    el.volume = clamp((entry.item.volume??1) * state.masterVol, 0, 1);
+    el.muted = el.volume <= 0;
+    if(state.playing) el.play().catch(()=>{}); else el.pause();
+  }
+  for(const [key,el] of audioPool.entries()){ if(!wanted.has(key)) { el.pause(); } }
+}
+
+function stopAllAudio(){ for(const [,el] of audioPool.entries()) el.pause(); els.previewVideo.pause(); }
+let rafId = null; let lastTick = 0;
+function play(){ if(state.playing) return; state.playing=true; updatePlayIcon(); lastTick=performance.now(); tick(lastTick); syncPreview(); }
+function pause(){ state.playing=false; updatePlayIcon(); if(rafId) cancelAnimationFrame(rafId); rafId=null; stopAllAudio(); syncPreview(); }
+function togglePlay(){ state.playing ? pause() : play(); }
+function updatePlayIcon(){ els.playIcon.innerHTML = state.playing ? '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>' : '<path d="M8 5.5v13l11-6.5L8 5.5Z"/>'; }
+function tick(now){
+  if(!state.playing) return;
+  const dt = Math.min(0.05, (now-lastTick)/1000);
+  lastTick = now;
+  const dur = Math.max(timeline().duration, 0.1);
+  let next = state.playhead + dt;
+  if(next >= dur){ next = dur; setPlayhead(next); pause(); return; }
+  setPlayhead(next);
+  // keep video/audio roughly in sync without heavy seeking
+  const active = getActiveVideoItem();
+  if(active && getAsset(active.item.assetId)?.kind==='video'){
+    const localT = (state.playhead - active.item.start) * (active.item.speed||1) + (active.item.offset||0);
+    if(Math.abs((els.previewVideo.currentTime||0)-localT) > 0.35){ try{ els.previewVideo.currentTime = Math.max(0,localT);}catch{} }
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+function splitAtPlayhead(){
+  const t = state.playhead;
+  let did = false;
+  pushHistory('split');
+  for(const tr of tracks()){
+    if(tr.locked) continue;
+    for(const it of [...tr.items]){
+      const start = it.start; const end = it.start + it.duration;
+      if(t > start + 0.05 && t < end - 0.05){
+        // if selected exists and is not this, only split selected? better split selected or all at playhead
+        if(state.selected && (state.selected.trackId!==tr.id || state.selected.itemId!==it.id)) continue;
+        const leftDur = t - start;
+        const rightDur = end - t;
+        const right = JSON.parse(JSON.stringify(it));
+        right.id = uid();
+        right.start = t;
+        right.duration = rightDur;
+        right.offset = (it.offset||0) + leftDur * (it.speed||1);
+        right.name = (it.name||'Clip') + ' (2)';
+        it.duration = leftDur;
+        tr.items.push(right);
+        tr.items.sort((a,b)=>a.start-b.start);
+        did = true;
+      }
+    }
+  }
+  // if nothing selected was split, try splitting selected across tracks
+  if(!did && state.selected){
+    const found = findItem(state.selected.trackId, state.selected.itemId);
+    if(found){
+      const it = found.item; const tr = found.track; const start=it.start; const end=it.start+it.duration;
+      if(t > start + 0.05 && t < end - 0.05 && !tr.locked){
+        const leftDur = t-start; const rightDur=end-t;
+        const right = JSON.parse(JSON.stringify(it));
+        right.id=uid(); right.start=t; right.duration=rightDur; right.offset=(it.offset||0)+leftDur*(it.speed||1);
+        it.duration = leftDur; tr.items.push(right); tr.items.sort((a,b)=>a.start-b.start); did=true;
+      }
+    }
+  }
+  if(!did){ toast('Move the playhead over a selected clip to split it.'); return; }
+  recalcDuration(); renderTracks(); renderProps(); syncPreview(); markDirty();
+}
+
+function deleteSelected({ripple=false}={}){
+  const sel = state.selected; if(!sel) return;
+  const tr = getTrack(sel.trackId); if(!tr || tr.locked) return;
+  const idx = tr.items.findIndex(i=>i.id===sel.itemId); if(idx<0) return;
+  pushHistory('delete');
+  const [removed] = tr.items.splice(idx,1);
+  if(ripple && removed){
+    const gap = removed.duration;
+    for(const it of tr.items){ if(it.start >= removed.start) it.start = Math.max(0, it.start - gap); }
+  }
+  state.selected = null;
+  recalcDuration(); renderTracks(); renderProps(); syncPreview(); markDirty();
+}
+
+function duplicateSelected(){
+  const sel = selectedItem(); if(!sel) return;
+  pushHistory('duplicate');
+  const copy = JSON.parse(JSON.stringify(sel.item));
+  copy.id = uid();
+  copy.start = snapTime(sel.item.start + sel.item.duration);
+  copy.name = (sel.item.name||'Clip') + ' copy';
+  sel.track.items.push(copy);
+  sel.track.items.sort((a,b)=>a.start-b.start);
+  state.selected = {trackId: sel.track.id, itemId: copy.id};
+  recalcDuration(); renderTracks(); renderProps(); syncPreview(); markDirty();
+}
+
+function rippleDelete(){
+  const sel = selectedItem(); if(!sel) { toast('Select a clip first.'); return; }
+  deleteSelected({ripple:true});
+}
+async function saveProject(showToast=true){
+  if(!state.project) return;
+  if(!state.project.id){
+    const created = await api('/api/editor/projects', {method:'POST', body: JSON.stringify({name: state.project.name, timeline: state.project.timeline, assets: state.project.assets, meta: state.project.meta})});
+    state.project.id = created.id;
+    history.replaceState(null,'',`/app/editor?project=${encodeURIComponent(state.project.id)}`);
+  }
+  state.saving = true; els.saveState.textContent = 'Saving...';
+  try {
+    const payload = {name: state.project.name, timeline: state.project.timeline, assets: state.project.assets, meta: state.project.meta||{}};
+    const saved = await api(`/api/editor/projects/${encodeURIComponent(state.project.id)}`, {method:'PUT', body: JSON.stringify(payload)});
+    state.project.updated = saved.updated;
+    markSaved();
+    if(showToast) toast('Project saved.');
+  } catch(err){ els.saveState.textContent = 'Save failed'; toast('Save failed: ' + err.message, 3500); }
+  state.saving = false;
+}
+
+async function loadProject(id){
+  const p = await api(`/api/editor/projects/${encodeURIComponent(id)}`);
+  state.project = ensureProjectShape(p);
+  state.history = []; state.future = []; state.selected=null; state.playhead=0;
+  renderAll(); markSaved();
+}
+
+async function createProjectFromSource(source){
+  const p = await api('/api/editor/projects', {method:'POST', body: JSON.stringify({name:'New project', source})});
+  state.project = ensureProjectShape(p);
+  state.history=[]; state.future=[]; state.selected=null; state.playhead=0;
+  history.replaceState(null,'',`/app/editor?project=${encodeURIComponent(state.project.id)}`);
+  renderAll(); markSaved();
+}
+
+async function openProjectsModal(){
+  openModal('Projects', `<div id="projectsList" class="small-note">Loading projects...</div>`, [
+    {label:'New empty project', class:'btn', onClick: async ()=>{ closeModal(); await createProjectFromSource({}); }},
+    {label:'Close', class:'btn ghost', onClick: closeModal}
+  ]);
+  try {
+    const data = await api('/api/editor/projects');
+    const list = data.projects || [];
+    $('#projectsList').outerHTML = `<div id="projectsList">
+      ${list.length ? `<div class="asset-list">${list.map(p=>`
+        <div class="asset" style="cursor:default">
+          <div class="thumb"><span>🎞️</span></div>
+          <div class="meta"><b>${esc(p.name||'Untitled project')}</b><span>Updated ${new Date((p.updated||0)*1000).toLocaleString()}</span></div>
+          <div class="actions">
+            <button class="btn sm" data-open-project="${esc(p.id)}">Open</button>
+            <button class="btn sm ghost" data-dup-project="${esc(p.id)}">Duplicate</button>
+            <button class="btn sm ghost" data-del-project="${esc(p.id)}">Delete</button>
+          </div>
+        </div>`).join('')}</div>` : `<div class="muted">No saved projects yet.</div>`}
+    </div>`;
+    $$('[data-open-project]').forEach(b=>b.onclick=async()=>{ closeModal(); await loadProject(b.dataset.openProject); history.replaceState(null,'',`/app/editor?project=${encodeURIComponent(b.dataset.openProject)}`); });
+    $$('[data-dup-project]').forEach(b=>b.onclick=async()=>{ const p=await api(`/api/editor/projects/${encodeURIComponent(b.dataset.dupProject)}/duplicate`,{method:'POST'}); toast('Project duplicated.'); closeModal(); await loadProject(p.id); history.replaceState(null,'',`/app/editor?project=${encodeURIComponent(p.id)}`); });
+    $$('[data-del-project]').forEach(b=>b.onclick=async()=>{ if(!confirm('Delete this project?')) return; await api(`/api/editor/projects/${encodeURIComponent(b.dataset.delProject)}`,{method:'DELETE'}); toast('Project deleted.'); openProjectsModal(); });
+  } catch(err){ $('#projectsList').innerHTML = `<div class="muted">Could not load projects: ${esc(err.message)}</div>`; }
+}
+
+async function openClipsBrowser(){
+  openModal('Generated clips', `<div id="clipsBrowser" class="small-note">Loading your generated clips...</div>`, [{label:'Close', class:'btn ghost', onClick: closeModal}]);
+  try {
+    const data = await api('/api/editor/jobs');
+    const jobs = (data.jobs||[]).filter(j=> (j.clips&&j.clips.length) || j.sourceUrl);
+    if(!jobs.length){ $('#clipsBrowser').innerHTML = '<div class="muted">No videos or clips found yet. Generate clips in Knock Clips first, then they will appear here.</div>'; return; }
+    $('#clipsBrowser').outerHTML = `<div id="clipsBrowser">
+      ${jobs.map(j=>`
+        <div class="section" style="margin-bottom:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+            <div><b>${esc(j.title||'Video')}</b><div class="muted">${(j.clips||[]).length} clip(s)</div></div>
+            <div style="display:flex;gap:8px">
+              ${j.sourceUrl ? `<button class="btn sm" data-import-source="${esc(j.id)}">Open source</button>`:''}
+              ${(j.clips&&j.clips.length)?`<button class="btn sm primary" data-import-all="${esc(j.id)}">Open all clips</button>`:''}
+            </div>
+          </div>
+          <div class="grid-assets">
+            ${(j.clips||[]).map(c=>`
+              <div class="import-card" data-import-clip="${esc(j.id)}" data-clip-id="${esc(c.id)}">
+                <div class="thumb">${c.cover?`<img src="${esc(c.cover)}" alt="">`:'<span>🎬</span>'}</div>
+                <div class="meta"><b title="${esc(c.title)}">${esc(c.title)}</b><span>${fmt(c.duration||0)} · Score ${c.score||0}</span></div>
+              </div>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`;
+    $$('[data-import-clip]').forEach(el=>el.onclick=async()=>{ closeModal(); await createProjectFromSource({jobId: el.dataset.importClip, clipId: el.dataset.clipId}); });
+    $$('[data-import-all]').forEach(el=>el.onclick=async()=>{ closeModal(); await createProjectFromSource({jobId: el.dataset.importAll, allClips: true}); });
+    $$('[data-import-source]').forEach(el=>el.onclick=async()=>{ closeModal(); await createProjectFromSource({jobId: el.dataset.importSource}); });
+  } catch(err){ $('#clipsBrowser').innerHTML = `<div class="muted">Could not load clips: ${esc(err.message)}</div>`; }
+}
+function openModal(title, bodyHtml, buttons=[]){
+  els.modalTitle.textContent = title;
+  els.modalBody.innerHTML = bodyHtml;
+  els.modalFoot.innerHTML = '';
+  for(const b of buttons){
+    const btn = document.createElement('button');
+    btn.className = b.class || 'btn';
+    btn.textContent = b.label;
+    btn.onclick = b.onClick;
+    els.modalFoot.appendChild(btn);
+  }
+  els.modal.classList.add('show');
+}
+function closeModal(){ els.modal.classList.remove('show'); }
+$('#modalClose').onclick = closeModal;
+els.modal.addEventListener('click', (e)=>{ if(e.target===els.modal) closeModal(); });
+
+function openExportModal(){
+  if(!state.project?.id){ toast('Save the project before exporting.'); saveProject(false).then(()=>{ if(state.project?.id) openExportModal(); }); return; }
+  openModal('Export video', `
+    <div class="row2">
+      <div class="field"><label>Format</label><select id="exFormat"><option value="mp4">MP4 (H.264)</option></select></div>
+      <div class="field"><label>Quality</label><select id="exQuality"><option value="medium">Medium</option><option value="high" selected>High</option><option value="ultra">Ultra</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Resolution</label><select id="exRes"><option value="480p">480p</option><option value="720p">720p</option><option value="1080p" selected>1080p</option><option value="4k">4K (if supported)</option></select></div>
+      <div class="field"><label>Frame rate</label><select id="exFps"><option value="24">24 fps</option><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></div>
+    </div>
+    <div class="field"><label>Aspect ratio</label><select id="exAspect"><option value="16:9" selected>16:9 (YouTube)</option><option value="9:16">9:16 (Shorts/Reels/TikTok)</option><option value="1:1">1:1 (Square)</option><option value="4:5">4:5 (Instagram)</option></select></div>
+    <div class="small-note">Export is rendered on the server with ffmpeg for reliable output. Keep this tab open while exporting.</div>
+    <div id="exportStatus" style="margin-top:14px;display:none">
+      <div class="progress-bar"><i id="exportBar"></i></div>
+      <div class="small-note" id="exportMsg" style="margin-top:8px">Starting...</div>
+    </div>
+  `, [
+    {label:'Close', class:'btn ghost', onClick: closeModal},
+    {label:'Start export', class:'btn primary', onClick: startExport}
+  ]);
+}
+
+async function startExport(){
+  try {
+    await saveProject(false);
+    const body = {
+      format: $('#exFormat').value,
+      quality: $('#exQuality').value,
+      resolution: $('#exRes').value,
+      fps: parseInt($('#exFps').value,10),
+      aspect: $('#exAspect').value,
+    };
+    $('#exportStatus').style.display='block';
+    $('#exportMsg').textContent='Starting export...';
+    $('#exportBar').style.width='2%';
+    const res = await api(`/api/editor/projects/${encodeURIComponent(state.project.id)}/export`, {method:'POST', body: JSON.stringify(body)});
+    pollExport();
+  } catch(err){ toast('Export failed: ' + err.message, 3500); $('#exportMsg').textContent = 'Export failed: ' + err.message; }
+}
+
+async function pollExport(){
+  clearTimeout(state.exportPoll);
+  try {
+    const s = await api(`/api/editor/projects/${encodeURIComponent(state.project.id)}/export`);
+    const pct = Math.max(0, Math.min(100, Number(s.progress)||0));
+    const bar = $('#exportBar'); const msg = $('#exportMsg');
+    if(bar) bar.style.width = pct + '%';
+    if(msg) msg.textContent = s.message || s.status || 'Working...';
+    if(s.status === 'done' && s.file){
+      if(msg) msg.innerHTML = `Export complete. <a href="${esc(s.file)}" download style="color:#ff9a93">Download video</a>`;
+      toast('Export complete.');
+      return;
+    }
+    if(s.status === 'error'){
+      if(msg) msg.textContent = 'Export failed: ' + (s.error || 'Unknown error');
+      toast('Export failed.');
+      return;
+    }
+    state.exportPoll = setTimeout(pollExport, 1200);
+  } catch(err){
+    const msg = $('#exportMsg'); if(msg) msg.textContent = 'Could not check export status: ' + err.message;
+    state.exportPoll = setTimeout(pollExport, 2000);
+  }
+}
+function wireUI(){
+  $('#leftTabs').addEventListener('click', (e)=>{ const t=e.target.closest('.side-tab'); if(!t) return; state.leftTab=t.dataset.tab; renderLeft(); });
+  $('#importMediaBtn').onclick = ()=>els.fileInput.click();
+  els.fileInput.onchange = async (e)=>{ if(e.target.files?.length) await importFiles(e.target.files); e.target.value=''; };
+  $('#saveBtn').onclick = ()=>saveProject(true);
+  $('#openProjectsBtn').onclick = openProjectsModal;
+  $('#exportBtn').onclick = openExportModal;
+  $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
+  $('#playBtn').onclick = togglePlay;
+  $('#splitBtn').onclick = splitAtPlayhead;
+  $('#deleteBtn').onclick = ()=>deleteSelected();
+  $('#scrub').addEventListener('input', ()=>{ const dur=Math.max(timeline().duration,0.1); setPlayhead((parseInt(els.scrub.value,10)/1000)*dur); });
+  $('#masterVol').addEventListener('input', ()=>{ state.masterVol = clamp(parseInt($('#masterVol').value,10)/100,0,1); syncPreview(); });
+  $('#zoom').addEventListener('input', ()=>{ state.zoom=parseInt($('#zoom').value,10); $('#zoomLabel').textContent=state.zoom+' px/s'; renderTracks(); });
+  $('#projectName').addEventListener('change', ()=>{ state.project.name = $('#projectName').value.trim() || 'Untitled project'; markDirty(); saveProject(false); });
+  $('#addTextTrackBtn').onclick = ()=>{ pushHistory('track'); tracks().push({id:uid(),type:'text',name:'Text '+(tracks().filter(t=>t.type==='text').length+1),items:[],muted:false,locked:false,hidden:false}); renderTracks(); markDirty(); };
+  $('#addVideoTrackBtn').onclick = ()=>{ pushHistory('track'); tracks().push({id:uid(),type:'video',name:'Video '+(tracks().filter(t=>t.type==='video').length+1),items:[],muted:false,locked:false,hidden:false}); renderTracks(); markDirty(); };
+  $('#addAudioTrackBtn').onclick = ()=>{ pushHistory('track'); tracks().push({id:uid(),type:'audio',name:'Audio '+(tracks().filter(t=>t.type==='audio').length+1),items:[],muted:false,locked:false,hidden:false}); renderTracks(); markDirty(); };
+
+  // keyboard shortcuts
+  window.addEventListener('keydown', (e)=>{
+    const tag = (document.activeElement?.tagName||'').toLowerCase();
+    const typing = tag==='input' || tag==='textarea' || tag==='select' || document.activeElement?.isContentEditable;
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); saveProject(true); return; }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z' && !e.shiftKey){ if(typing) return; e.preventDefault(); undo(); return; }
+    if((e.ctrlKey||e.metaKey) && (e.key.toLowerCase()==='z' && e.shiftKey || e.key.toLowerCase()==='y')){ if(typing) return; e.preventDefault(); redo(); return; }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='c'){ if(typing) return; const s=selectedItem(); if(s){ window._edClipCopy = JSON.parse(JSON.stringify(s.item)); toast('Copied.'); } return; }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='v'){ if(typing) return; if(window._edClipCopy){ const s=selectedItem(); const tr = s? s.track : tracks().find(t=>t.type===window._edClipCopy.type); if(tr){ pushHistory('paste'); const copy=JSON.parse(JSON.stringify(window._edClipCopy)); copy.id=uid(); copy.start=snapTime(state.playhead); tr.items.push(copy); state.selected={trackId:tr.id,itemId:copy.id}; recalcDuration(); renderTracks(); renderProps(); markDirty(); } } return; }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='d'){ if(typing) return; e.preventDefault(); duplicateSelected(); return; }
+    if(typing) return;
+    if(e.code==='Space'){ e.preventDefault(); togglePlay(); return; }
+    if(e.key.toLowerCase()==='s'){ e.preventDefault(); splitAtPlayhead(); return; }
+    if(e.key==='Delete' || e.key==='Backspace'){ e.preventDefault(); deleteSelected(); return; }
+    if(e.key==='ArrowLeft'){ e.preventDefault(); setPlayhead(state.playhead - (e.shiftKey?1:1/30), {scroll:true}); return; }
+    if(e.key==='ArrowRight'){ e.preventDefault(); setPlayhead(state.playhead + (e.shiftKey?1:1/30), {scroll:true}); return; }
+    if(e.key==='Home'){ e.preventDefault(); setPlayhead(0,{scroll:true}); return; }
+    if(e.key==='End'){ e.preventDefault(); setPlayhead(timeline().duration||0,{scroll:true}); return; }
+  });
+}
+
+async function init(){
+  wireUI();
+  state.project = ensureProjectShape(defaultProject());
+  renderAll();
+  const params = new URLSearchParams(location.search);
+  const projectId = params.get('project');
+  const jobId = params.get('job');
+  const clipId = params.get('clip');
+  const allClips = params.get('allClips') === '1';
+  try {
+    if(projectId){
+      await loadProject(projectId);
+    } else if(jobId){
+      await createProjectFromSource({jobId, clipId: clipId || undefined, allClips});
+    } else {
+      // try restore last local draft
+      const last = localStorage.getItem('knockclips_editor_last_project');
+      if(last){
+        try { await loadProject(last); }
+        catch { await createProjectFromSource({}); }
+      } else {
+        await createProjectFromSource({});
+      }
+    }
+  } catch(err){
+    console.error(err);
+    toast('Could not load project: ' + err.message, 4000);
+    if(!state.project?.id) { state.project = ensureProjectShape(defaultProject()); renderAll(); }
+  }
+  // remember last project
+  setInterval(()=>{ if(state.project?.id) localStorage.setItem('knockclips_editor_last_project', state.project.id); }, 2000);
+  // autosave on unload
+  window.addEventListener('beforeunload', (e)=>{ if(state.dirty){ e.preventDefault(); e.returnValue=''; } });
+  // initial sync
+  setInterval(()=>{ if(state.playing){ /* tick handles */ } else { syncPreview(); } }, 700);
+  syncPreview();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
